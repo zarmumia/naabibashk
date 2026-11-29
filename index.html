@@ -616,7 +616,7 @@ function hanukkahView(){
         if(j&&j.ok){
           const safe=em.value.trim().replace(/[<>&"']/g,'');
           f.querySelectorAll('.f,.gift,button[type=submit]').forEach(x=>x.hidden=true);
-          m.innerHTML=`<b>הקוד נשלח אל <bdi>${safe}</bdi>.</b> לא הגיע תוך כמה דקות? כדאי לבדוק בתיקיית הספאם או בקידומי מכירות. אם עדיין אין, כתבו לנו ב<a href="https://wa.me/${BIZ.wa}">וואטסאפ</a>.`;
+          m.innerHTML=`<b>הקוד נשלח אל <bdi>${safe}</bdi>.</b> לא מוצאים אותו? כדאי לחפש בכל התיקיות במייל: קידומי מכירות, עדכונים וספאם. אם עדיין אין, כתבו לנו ב<a href="https://wa.me/${BIZ.wa}">וואטסאפ</a>.`;
           return;
         }
         btn.disabled=false;
@@ -629,7 +629,7 @@ function gameThanks(){
   if(window.top!==window){try{window.top.location.hash='game-thanks';return}catch(e){}}
   let g={};try{g=JSON.parse(localStorage.getItem('mm-game')||'{}')}catch(e){}
   const em=String(g.email||'').replace(/[<>&"']/g,'');
-  V.innerHTML=`<section class="wrap sec legal"><h2>תודה!</h2><p>התשלום התקבל${g.no?` (הזמנה ${g.no})`:''}. הקוד למשחק נשלח ${em?`אל <bdi>${em}</bdi>`:'למייל'}, בדרך כלל תוך כמה דקות, וגם קבלה.</p><p>לא הגיע? כדאי לבדוק בתיקיית הספאם או בקידומי מכירות. אם עדיין אין, כתבו לנו ב<a href="https://wa.me/${BIZ.wa}">וואטסאפ</a>.</p><p>3 השעות מתחילות רק כשפותחים חדר עם הקוד בפעם הראשונה.</p><p><a class="cta" href="${GAME_URL}" target="_blank" rel="noopener">למשחק</a></p></section>`;
+  V.innerHTML=`<section class="wrap sec legal"><h2>תודה!</h2><p>התשלום התקבל${g.no?` (הזמנה ${g.no})`:''}. הקוד למשחק נשלח ${em?`אל <bdi>${em}</bdi>`:'למייל'}, בדרך כלל תוך כמה דקות, וגם קבלה.</p><p>לא מוצאים אותו? כדאי לחפש בכל התיקיות במייל: קידומי מכירות, עדכונים וספאם. אם עדיין אין, כתבו לנו ב<a href="https://wa.me/${BIZ.wa}">וואטסאפ</a>.</p><p>3 השעות מתחילות רק כשפותחים חדר עם הקוד בפעם הראשונה.</p><p><a class="cta" href="${GAME_URL}" target="_blank" rel="noopener">למשחק</a></p></section>`;
 }
 function cardsView(){
   V.innerHTML=`
