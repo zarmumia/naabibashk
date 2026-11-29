@@ -520,7 +520,7 @@ function playView(){
         <div><dt>אירוע · עד 30</dt><dd>${nis(99)}</dd></div>
         <div><dt>אירוע · עד 50</dt><dd>${nis(149)}</dd></div>
         <div><dt>אירוע · עד 80</dt><dd>${nis(199)}</dd></div>
-        <div><dt>תוקף הכרטיס</dt><dd>3 שעות רצופות, מהפעם הראשונה שפותחים חדר</dd></div>
+        <div><dt>תוקף הכרטיס</dt><dd>3 שעות רצופות, מהפעם הראשונה שלוחצים "מתחילים" · מינימום 2 משתתפים</dd></div>
         <div><dt>משחק ניסיון</dt><dd>בחינם · 5 מילים · עד 10 משתתפים</dd></div>
       </dl>
       ${Date.now()<H_END?`<div class="note" style="margin-top:26px;font-size:18px;border:2px solid #F0893D"><b style="font-size:21px">חנוכה: 3 שעות משחק במתנה, בחינם!</b><br>ממוצאי שבת 5/12 ועד 11/12. <a href="#hanukkah" style="font-weight:800">להרשמה ולקבלת קוד ←</a></div>`:''}
@@ -533,7 +533,7 @@ function playView(){
           <div class="f"><label for="ph">טלפון</label><input id="ph" type="tel" required autocomplete="tel"></div>
           <div class="f"><label for="em">אימייל (לשם יישלח הקוד)</label><input id="em" type="email" required autocomplete="email"></div>
         </div>
-        <small style="color:var(--ink-soft)">הקוד מגיע למייל מיד אחרי התשלום. 3 השעות מתחילות רק כשפותחים חדר בפעם הראשונה, כך שאפשר לקנות מראש. <a href="#terms" style="color:inherit">לתקנון</a></small>
+        <small style="color:var(--ink-soft)">הקוד מגיע למייל מיד אחרי התשלום. 3 השעות מתחילות רק כשלוחצים "מתחילים" בפעם הראשונה, כך שאפשר לקנות מראש. <a href="#terms" style="color:inherit">לתקנון</a></small>
         <button class="cta" type="submit">מעבר לתשלום מאובטח</button>
         <div id="msg" class="note" hidden></div>
       </form>
@@ -563,7 +563,7 @@ function buyTicket(f,m){
     .then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
       clearTimeout(to);
       if(!(j&&j.url&&j.amount===G_TIERS[gTier].p)){btn.disabled=false;m.innerHTML=`משהו לא עבד. נסו שוב בעוד רגע, או <a href="${WA_GAME('שלום, אני רוצה כרטיס לערב משחק נעביבשק')}" target="_blank" rel="noopener">כתבו לנו בוואטסאפ</a>.`;return}
-      try{localStorage.setItem('mm-game',JSON.stringify({no:j.no,email:v('em')}))}catch(e){}
+      try{localStorage.setItem('mm-game',JSON.stringify({no:j.no,k:j.k||'',email:v('em')}))}catch(e){}
       f.querySelectorAll('.f,.two,small,button[type=submit]').forEach(e=>e.hidden=true);
       document.getElementById('tiers').hidden=true;
       m.innerHTML=`<b>${G_TIERS[gTier].t} · ${G_TIERS[gTier].d} · ${nis(j.amount)}.</b> נשאר רק לשלם, כאן למטה.<iframe class="payframe" src="${j.url}" title="תשלום מאובטח" allow="payment" style="width:100%;margin:14px 0 0"></iframe>`;
@@ -586,7 +586,7 @@ function hanukkahView(){
       <div style="font-size:clamp(22px,2.6vw,28px);font-weight:800;line-height:1.3;margin:6px 0 16px">3 שעות משחק <span style="background:#F0893D;padding:0 8px;border-radius:6px">בחינם</span> · עד 10 משתתפים</div>
       ${over?`<p>משחק החנוכה הסתיים. תודה שהייתם איתנו!</p><p><a class="cta" href="#play">לכרטיסים ומחירים</a></p>`:`
       <p>25 מילים במרוקאית, עם מילים מיוחדות לכבוד חנוכה. המילה על המסך, וכל אחד עונה מהטלפון שלו.</p>
-      <p><b>מתי:</b> ממוצאי שבת 5/12 (נר שני) ועד יום שישי 11/12, לפני כניסת השבת. 3 השעות מתחילות כשפותחים חדר עם הקוד בפעם הראשונה, ורצות ברצף.</p>
+      <p><b>מתי:</b> ממוצאי שבת 5/12 (נר שני) ועד יום שישי 11/12, לפני כניסת השבת. 3 השעות מתחילות כשלוחצים "מתחילים" בפעם הראשונה, ורצות ברצף. מינימום 2 משתתפים.</p>
       <p style="font-size:20px"><b>נרשמים כאן, והקוד האישי מגיע למייל, במתנה.</b> קוד אחד לכל כתובת מייל.</p>
       <form class="co" id="hco" novalidate style="margin-top:14px">
         <div class="f"><label for="hn">שם</label><input id="hn" required autocomplete="name"></div>
@@ -629,7 +629,27 @@ function gameThanks(){
   if(window.top!==window){try{window.top.location.hash='game-thanks';return}catch(e){}}
   let g={};try{g=JSON.parse(localStorage.getItem('mm-game')||'{}')}catch(e){}
   const em=String(g.email||'').replace(/[<>&"']/g,'');
-  V.innerHTML=`<section class="wrap sec legal"><h2>תודה!</h2><p>התשלום התקבל${g.no?` (הזמנה ${g.no})`:''}. הקוד למשחק נשלח ${em?`אל <bdi>${em}</bdi>`:'למייל'}, בדרך כלל תוך כמה דקות, וגם קבלה.</p><p>לא מוצאים אותו? כדאי לחפש בכל התיקיות במייל: קידומי מכירות, עדכונים וספאם. אם עדיין אין, כתבו לנו ב<a href="https://wa.me/${BIZ.wa}">וואטסאפ</a>.</p><p>3 השעות מתחילות רק כשפותחים חדר עם הקוד בפעם הראשונה.</p><p><a class="cta" href="${GAME_URL}" target="_blank" rel="noopener">למשחק</a></p></section>`;
+  const no=String(g.no||'').replace(/[^\w-]/g,'');
+  V.innerHTML=`<section class="wrap sec legal"><h2>תודה!</h2><p>התשלום התקבל${no?` (הזמנה ${no})`:''}.</p>
+  <div id="gcode" style="margin:18px 0;padding:18px;border:2px dashed #17B0AB;border-radius:12px;background:#E6F2F1;color:#0A2A4D;text-align:center">${g.k?'מכינים את הקוד שלכם...':''}</div>
+  <p>שלחנו את הקוד גם ${em?`אל <bdi>${em}</bdi>`:'למייל'}, יחד עם קבלה. לא מוצאים את המייל? כדאי לחפש בכל התיקיות: קידומי מכירות, עדכונים וספאם. אם משהו לא מסתדר, כתבו לנו ב<a href="https://wa.me/${BIZ.wa}">וואטסאפ</a>.</p>
+  <p><b>איך מתחילים:</b> בדפדפן של הטלוויזיה או המחשב נכנסים לכתובת <b dir="ltr" style="direction:ltr;display:inline-block">game.naabibashk.co.il/tv</b> ומקלידים את הקוד.</p>
+  <p>3 השעות מתחילות רק כשלוחצים "מתחילים" בפעם הראשונה. מינימום 2 משתתפים.</p></section>`;
+  const box=document.getElementById('gcode');
+  if(!g.k||!no){box.hidden=true;return}
+  let tries=0;
+  const look=()=>fetch(WORKER+'/game-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({no,k:g.k})})
+    .then(r=>r.json()).catch(()=>null).then(j=>{
+      if(!document.body.contains(box))return;
+      if(j&&j.ok&&/^\d{4} \d{4}$/.test(j.code)){
+        box.innerHTML=`<div style="font-size:18px">הקוד שלכם למשחק:</div><div dir="ltr" style="font-size:clamp(34px,6vw,48px);font-weight:800;letter-spacing:6px;margin:6px 0">${j.code}</div><button type="button" class="rm" id="cpcode">העתקה</button> <span style="font-size:15px">כדאי לשמור אותו.</span>`;
+        document.getElementById('cpcode').onclick=e=>{try{navigator.clipboard.writeText(j.code.replace(' ','')).then(()=>{e.target.textContent='הועתק ✓'}).catch(()=>{})}catch(x){}};
+        return;
+      }
+      if(j&&j.why==='unknown'){box.hidden=true;return}
+      if(++tries<20)setTimeout(look,3000);else box.textContent='הקוד עוד בדרך. הוא יגיע למייל תוך כמה דקות.';
+    });
+  look();
 }
 function cardsView(){
   V.innerHTML=`
@@ -959,9 +979,9 @@ terms:{t:'תקנון וביטול עסקה',b:`
 <li>הדפס עם הקדשה אישית, שהוכן במיוחד לפי בקשת הלקוחה, אינו ניתן לביטול אלא בשל פגם.</li>
 </ul>
 <h3>נעביבשק · המשחק על המסך</h3>
-<p><b>כרטיס משחק:</b> הכרטיס מאפשר 3 שעות משחק רצופות, מהפעם הראשונה שפותחים חדר עם הקוד של הכרטיס. השעון ממשיך לרוץ גם אם עוצרים באמצע, ולכן כדאי לפתוח את החדר כשכולם כבר יושבים ביחד. מספר המשתתפים לפי סוג הכרטיס: עד 10, 30, 50 או 80. לפני הקנייה אפשר להתרשם מהמשחק במשחק הניסיון, בחינם (5 מילים, עד 10 משתתפים).</p>
+<p><b>כרטיס משחק:</b> הכרטיס מאפשר 3 שעות משחק רצופות, מהפעם הראשונה שלוחצים "מתחילים" במשחק עם הקוד של הכרטיס. מינימום 2 משתתפים. השעון ממשיך לרוץ גם אם עוצרים באמצע, ולכן כדאי ללחוץ "מתחילים" כשכולם כבר יושבים ביחד. מספר המשתתפים לפי סוג הכרטיס: עד 10, 30, 50 או 80. לפני הקנייה אפשר להתרשם מהמשחק במשחק הניסיון, בחינם (5 מילים, עד 10 משתתפים).</p>
 <p><b>שבת וחג:</b> המשחק לא פעיל בשבת ובחג. כרטיס שנפתח ביום שישי נגמר לפני כניסת השבת.</p>
-<p><b>משחק החנוכה:</b> קוד חינם, אחד לכל כתובת מייל, עד 10 משתתפים. 3 שעות רצופות מהפעם הראשונה שפותחים חדר, באחד הימים שבין מוצאי שבת 5/12 ליום שישי 11/12 לפני כניסת השבת. אחרי זה הקוד לא עובד.</p>
+<p><b>משחק החנוכה:</b> קוד חינם, אחד לכל כתובת מייל, עד 10 משתתפים. 3 שעות רצופות מהפעם הראשונה שלוחצים "מתחילים" (מינימום 2 משתתפים), באחד הימים שבין מוצאי שבת 5/12 ליום שישי 11/12 לפני כניסת השבת. אחרי זה הקוד לא עובד.</p>
 <p><b>משחק ניסיון:</b> בחינם, 5 מילים, עד 10 משתתפים.</p>
 <h3>מוצר פגום</h3>
 <p>מוצר שהגיע פגום יוחלף ללא עלות, לפי המפורט בעמוד <a href="#shipping">משלוחים ושירות</a>.</p>
