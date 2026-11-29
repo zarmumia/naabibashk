@@ -523,7 +523,8 @@ function playView(){
         <div><dt>תוקף הכרטיס</dt><dd>3 שעות רצופות, מהפעם הראשונה שפותחים חדר</dd></div>
         <div><dt>משחק ניסיון</dt><dd>בחינם · 5 מילים · עד 10 משתתפים</dd></div>
       </dl>
-      <!-- קניית כרטיס: נוסח ממתין לאישור של פאני -->
+      ${Date.now()<H_END?`<div class="note" style="margin-top:26px;font-size:16px"><b>חנוכה:</b> 3 שעות משחק בחינם, ממוצאי שבת 5/12 ועד 11/12. <a href="#hanukkah">להרשמה ולקבלת קוד ←</a></div>`:''}
+      <!-- קניית כרטיס: נוסח אושר על ידי פאני 29/11/2026 -->
       <h3 id="buy" style="margin:30px 0 10px;scroll-margin-top:170px">קונים כרטיס</h3>
       <div class="choices" id="tiers" style="grid-template-columns:1fr 1fr">${Object.entries(G_TIERS).map(([k,x])=>`<button type="button" class="choice" data-t="${k}" aria-pressed="${k===gTier}"><span class="t">${x.t}</span><span class="d">${x.d}</span><span class="p">${nis(x.p)}</span></button>`).join('')}</div>
       <form class="co" id="gco" novalidate style="margin-top:14px">
@@ -568,6 +569,60 @@ function buyTicket(f,m){
       m.innerHTML=`<b>${G_TIERS[gTier].t} · ${G_TIERS[gTier].d} · ${nis(j.amount)}.</b> נשאר רק לשלם, כאן למטה.<iframe class="payframe" src="${j.url}" title="תשלום מאובטח" allow="payment" style="width:100%;margin:14px 0 0"></iframe>`;
       m.scrollIntoView({behavior:'smooth',block:'start'});
     });
+}
+// משחק החנוכה: הרשמה לקוד חינם (השרת: /hanukkah-signup ב־worker/game.js). נוסח ממתין לאישור של פאני
+const H_END=Date.parse('2026-12-11T15:45:00+02:00'); // כמו HANUKKAH.closes בשרת
+function hanukkahView(){
+  const over=Date.now()>=H_END;
+  V.innerHTML=`
+  <section class="wrap pp">
+    <div>
+      <div class="main"><img src="img/game-online.jpg?v=11" alt="המשחק על מסך הטלוויזיה ובטלפונים"></div>
+      <a class="back" href="#play">על המשחק</a>
+    </div>
+    <div>
+      <h1>משחק החנוכה של נעביבשק</h1>
+      <div class="by">3 שעות משחק בחינם · עד 10 משתתפים</div>
+      ${over?`<p>משחק החנוכה הסתיים. תודה שהייתם איתנו!</p><p><a class="cta" href="#play">לכרטיסים ומחירים</a></p>`:`
+      <p>25 מילים במרוקאית, עם מילים מיוחדות לכבוד חנוכה. המילה על המסך, וכל אחד עונה מהטלפון שלו.</p>
+      <p><b>מתי:</b> ממוצאי שבת 5/12 (נר שני) ועד יום שישי 11/12, לפני כניסת השבת. 3 השעות מתחילות כשפותחים חדר עם הקוד בפעם הראשונה, ורצות ברצף.</p>
+      <p>נרשמים כאן, והקוד האישי מגיע למייל. קוד אחד לכל כתובת מייל.</p>
+      <form class="co" id="hco" novalidate style="margin-top:14px">
+        <div class="f"><label for="hn">שם</label><input id="hn" required autocomplete="name"></div>
+        <div class="f"><label for="he">אימייל (לשם יישלח הקוד)</label><input id="he" type="email" required autocomplete="email"></div>
+        <label class="gift"><input type="checkbox" id="hc"> אני מסכים/ה לקבל מנעביבשק מיילים עם מילים חדשות, מידע ומבצעים. אפשר להסיר את עצמי בכל רגע. <a href="#privacy" style="color:inherit">מדיניות פרטיות</a></label>
+        <button class="cta" type="submit">שלחו לי קוד</button>
+        <div id="msg" class="note" hidden></div>
+      </form>
+      <p style="margin-top:22px">עד אז אפשר להתרשם ממשחק הניסיון, בחינם ובלי הרשמה.</p>
+      <div class="row"><a class="cta ghost" href="${GAME_URL}" target="_blank" rel="noopener">משחק ניסיון בחינם</a></div>`}
+    </div>
+  </section>`;
+  const f=document.getElementById('hco'); if(!f)return;
+  f.addEventListener('submit',e=>{
+    e.preventDefault();
+    const m=document.getElementById('msg');m.hidden=false;
+    if(isShabbat()){m.textContent='האתר סגור בשבת ובחג. אפשר להירשם במוצאי שבת או החג.';return}
+    const n=f.querySelector('#hn'),em=f.querySelector('#he'),c=f.querySelector('#hc');
+    const bad=[n,em].filter(i=>!i.value.trim()||!i.checkValidity());
+    if(bad.length){m.textContent='חסרים פרטים: '+bad.map(i=>f.querySelector(`label[for="${i.id}"]`).textContent).join(', ');bad[0].focus();return}
+    if(!c.checked){m.textContent='כדי לקבל קוד צריך לסמן את ההסכמה לקבלת מיילים.';c.focus();return}
+    const btn=f.querySelector('button[type=submit]');btn.disabled=true;m.textContent='שולחים...';
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    fetch(WORKER+'/hanukkah-signup',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n.value.trim(),email:em.value.trim(),consent:true})})
+      .then(r=>r.json()).catch(()=>null).then(j=>{
+        clearTimeout(to);
+        if(j&&j.ok){
+          const safe=em.value.trim().replace(/[<>&"']/g,'');
+          f.querySelectorAll('.f,.gift,button[type=submit]').forEach(x=>x.hidden=true);
+          m.innerHTML=`<b>הקוד נשלח אל <bdi>${safe}</bdi>.</b> לא הגיע תוך כמה דקות? כדאי לבדוק בתיקיית הספאם או בקידומי מכירות. אם עדיין אין, כתבו לנו ב<a href="https://wa.me/${BIZ.wa}">וואטסאפ</a>.`;
+          return;
+        }
+        btn.disabled=false;
+        const why=j&&j.why;
+        m.innerHTML=why==='email'?'כתובת המייל לא נראית תקינה. כדאי לבדוק אותה.':why==='slow'?'יותר מדי ניסיונות. נסו שוב בעוד דקה.':why==='after'?'משחק החנוכה הסתיים. תודה שהייתם איתנו!':`משהו לא עבד. נסו שוב בעוד רגע, או <a href="https://wa.me/${BIZ.wa}" target="_blank" rel="noopener">כתבו לנו בוואטסאפ</a>.`;
+      });
+  });
 }
 function gameThanks(){
   if(window.top!==window){try{window.top.location.hash='game-thanks';return}catch(e){}}
@@ -1011,13 +1066,13 @@ function thanks(){
 function route(){
   const h=location.hash.slice(1);
   const p=P.find(x=>x.id===h);
-  if(p)product(p);else if(h==='trip'&&TRIP_ON)tripView();else if(h==='set'&&SET_ON)setView();else if(h==='cart')cartView();else if(h==='about')about();else if(LEGAL[h])legal(h);else if(h==='thanks')thanks();else if(h==='game-thanks')gameThanks();else if(h==='play')playView();else if(h==='cards')cardsView();else if(h==='game')gameView();else{shop();if(h==='prints'||h==='moroccan')document.getElementById(h).scrollIntoView()}
+  if(p)product(p);else if(h==='trip'&&TRIP_ON)tripView();else if(h==='set'&&SET_ON)setView();else if(h==='cart')cartView();else if(h==='about')about();else if(LEGAL[h])legal(h);else if(h==='thanks')thanks();else if(h==='game-thanks')gameThanks();else if(h==='hanukkah')hanukkahView();else if(h==='play')playView();else if(h==='cards')cardsView();else if(h==='game')gameView();else{shop();if(h==='prints'||h==='moroccan')document.getElementById(h).scrollIntoView()}
   if(!(h==='prints'||h==='moroccan'))window.scrollTo(0,0);
 }
 document.getElementById('cartbtn').onclick=()=>{location.hash='cart'};
 addEventListener('hashchange',route);
 // בטלפון: מסמנים בתפריט את הדף שבו נמצאים
-function markNav(){const h=location.hash.slice(1),g=['game','play','cards','game-thanks'].includes(h)?'game':h==='moroccan'?'moroccan':h==='about'?'about':(h==='shop'||h==='prints'||P.some(x=>x.id===h))?'shop':'';document.querySelectorAll('.mnav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+g?'page':'false'))}
+function markNav(){const h=location.hash.slice(1),g=['game','play','cards','game-thanks','hanukkah'].includes(h)?'game':h==='moroccan'?'moroccan':h==='about'?'about':(h==='shop'||h==='prints'||P.some(x=>x.id===h))?'shop':'';document.querySelectorAll('.mnav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+g?'page':'false'))}
 addEventListener('hashchange',markNav);markNav();
 addEventListener('resize',()=>{if(location.hash==='#set'){const s=document.getElementById('stage');s&&s.dispatchEvent(new Event('rs'))}});
 updCount();route();
