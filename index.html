@@ -513,7 +513,7 @@ function playView(){
       <p>רוצים להתרשם לפני שקונים? משחק הניסיון בחינם, בלי הרשמה.</p>
       <div class="row" style="gap:12px;flex-wrap:wrap">
         <a class="cta" href="${GAME_URL}" target="_blank" rel="noopener">משחק ניסיון בחינם</a>
-        <a class="cta ghost" href="${WA_GAME('שלום, אני רוצה כרטיס לערב משחק נעביבשק')}" target="_blank" rel="noopener">לרכישת כרטיס בוואטסאפ</a>
+        <a class="cta ghost" href="#buy" id="toBuy">לקנות כרטיס</a>
       </div>
       <dl class="spec">
         <div><dt>משפחתי · עד 10</dt><dd>${nis(39)}</dd></div>
@@ -523,8 +523,57 @@ function playView(){
         <div><dt>תוקף הכרטיס</dt><dd>3 שעות רצופות, מהפעם הראשונה שפותחים חדר</dd></div>
         <div><dt>משחק ניסיון</dt><dd>בחינם · 5 מילים · עד 10 משתתפים</dd></div>
       </dl>
+      <!-- קניית כרטיס: נוסח ממתין לאישור של פאני -->
+      <h3 id="buy" style="margin:30px 0 10px;scroll-margin-top:170px">קונים כרטיס</h3>
+      <div class="choices" id="tiers" style="grid-template-columns:1fr 1fr">${Object.entries(G_TIERS).map(([k,x])=>`<button type="button" class="choice" data-t="${k}" aria-pressed="${k===gTier}"><span class="t">${x.t}</span><span class="d">${x.d}</span><span class="p">${nis(x.p)}</span></button>`).join('')}</div>
+      <form class="co" id="gco" novalidate style="margin-top:14px">
+        <div class="f"><label for="fn">שם מלא</label><input id="fn" required autocomplete="name"></div>
+        <div class="two">
+          <div class="f"><label for="ph">טלפון</label><input id="ph" type="tel" required autocomplete="tel"></div>
+          <div class="f"><label for="em">אימייל (לשם יישלח הקוד)</label><input id="em" type="email" required autocomplete="email"></div>
+        </div>
+        <small style="color:var(--ink-soft)">הקוד מגיע למייל מיד אחרי התשלום. 3 השעות מתחילות רק כשפותחים חדר בפעם הראשונה, כך שאפשר לקנות מראש. <a href="#terms" style="color:inherit">לתקנון</a></small>
+        <button class="cta" type="submit">מעבר לתשלום מאובטח</button>
+        <div id="msg" class="note" hidden></div>
+      </form>
     </div>
   </section>`;
+  const sync=()=>V.querySelectorAll('#tiers .choice').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===gTier));
+  V.querySelectorAll('#tiers .choice').forEach(b=>b.onclick=()=>{gTier=b.dataset.t;sync()});
+  document.getElementById('toBuy').onclick=e=>{e.preventDefault();document.getElementById('buy').scrollIntoView({behavior:'smooth'})};
+  const f=document.getElementById('gco');
+  f.addEventListener('submit',e=>{
+    e.preventDefault();
+    const m=document.getElementById('msg');m.hidden=false;
+    if(isShabbat()){m.textContent='החנות סגורה בשבת ובחג. אפשר לקנות כרטיס במוצאי שבת או החג.';return}
+    const bad=[...f.querySelectorAll('[required]')].filter(i=>!i.value.trim()||!i.checkValidity());
+    if(bad.length){m.textContent='חסרים פרטים: '+bad.map(i=>f.querySelector(`label[for="${i.id}"]`).textContent).join(', ');bad[0].focus();return}
+    buyTicket(f,m);
+  });
+}
+// כרטיסים למשחק: אותם מחירים כמו TIERS ב־worker/game.js (אושרו 26/11/2026)
+const G_TIERS={family:{t:'משפחתי',d:'עד 10 משתתפים',p:39},e30:{t:'אירוע',d:'עד 30 משתתפים',p:99},e50:{t:'אירוע',d:'עד 50 משתתפים',p:149},e80:{t:'אירוע',d:'עד 80 משתתפים',p:199}};
+let gTier='family';
+function buyTicket(f,m){
+  const v=id=>f.querySelector('#'+id).value.trim(), btn=f.querySelector('button[type=submit]');
+  btn.disabled=true; m.textContent='מכינים את התשלום...';
+  const c=new AbortController(), to=setTimeout(()=>c.abort(),15000);
+  fetch(WORKER+'/game-checkout',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({tier:gTier,buyer:{name:v('fn'),email:v('em'),phone:v('ph')}})})
+    .then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+      clearTimeout(to);
+      if(!(j&&j.url&&j.amount===G_TIERS[gTier].p)){btn.disabled=false;m.innerHTML=`משהו לא עבד. נסו שוב בעוד רגע, או <a href="${WA_GAME('שלום, אני רוצה כרטיס לערב משחק נעביבשק')}" target="_blank" rel="noopener">כתבו לנו בוואטסאפ</a>.`;return}
+      try{localStorage.setItem('mm-game',JSON.stringify({no:j.no,email:v('em')}))}catch(e){}
+      f.querySelectorAll('.f,.two,small,button[type=submit]').forEach(e=>e.hidden=true);
+      document.getElementById('tiers').hidden=true;
+      m.innerHTML=`<b>${G_TIERS[gTier].t} · ${G_TIERS[gTier].d} · ${nis(j.amount)}.</b> נשאר רק לשלם, כאן למטה.<iframe class="payframe" src="${j.url}" title="תשלום מאובטח" allow="payment" style="width:100%;margin:14px 0 0"></iframe>`;
+      m.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+}
+function gameThanks(){
+  if(window.top!==window){try{window.top.location.hash='game-thanks';return}catch(e){}}
+  let g={};try{g=JSON.parse(localStorage.getItem('mm-game')||'{}')}catch(e){}
+  const em=String(g.email||'').replace(/[<>&"']/g,'');
+  V.innerHTML=`<section class="wrap sec legal"><h2>תודה!</h2><p>התשלום התקבל${g.no?` (הזמנה ${g.no})`:''}. הקוד למשחק נשלח ${em?`אל <bdi>${em}</bdi>`:'למייל'}, בדרך כלל תוך כמה דקות, וגם קבלה.</p><p>לא הגיע? כדאי לבדוק בתיקיית הספאם או בקידומי מכירות. אם עדיין אין, כתבו לנו ב<a href="https://wa.me/${BIZ.wa}">וואטסאפ</a>.</p><p>3 השעות מתחילות רק כשפותחים חדר עם הקוד בפעם הראשונה.</p><p><a class="cta" href="${GAME_URL}" target="_blank" rel="noopener">למשחק</a></p></section>`;
 }
 function cardsView(){
   V.innerHTML=`
@@ -962,13 +1011,13 @@ function thanks(){
 function route(){
   const h=location.hash.slice(1);
   const p=P.find(x=>x.id===h);
-  if(p)product(p);else if(h==='trip'&&TRIP_ON)tripView();else if(h==='set'&&SET_ON)setView();else if(h==='cart')cartView();else if(h==='about')about();else if(LEGAL[h])legal(h);else if(h==='thanks')thanks();else if(h==='play')playView();else if(h==='cards')cardsView();else if(h==='game')gameView();else{shop();if(h==='prints'||h==='moroccan')document.getElementById(h).scrollIntoView()}
+  if(p)product(p);else if(h==='trip'&&TRIP_ON)tripView();else if(h==='set'&&SET_ON)setView();else if(h==='cart')cartView();else if(h==='about')about();else if(LEGAL[h])legal(h);else if(h==='thanks')thanks();else if(h==='game-thanks')gameThanks();else if(h==='play')playView();else if(h==='cards')cardsView();else if(h==='game')gameView();else{shop();if(h==='prints'||h==='moroccan')document.getElementById(h).scrollIntoView()}
   if(!(h==='prints'||h==='moroccan'))window.scrollTo(0,0);
 }
 document.getElementById('cartbtn').onclick=()=>{location.hash='cart'};
 addEventListener('hashchange',route);
 // בטלפון: מסמנים בתפריט את הדף שבו נמצאים
-function markNav(){const h=location.hash.slice(1),g=['game','play','cards'].includes(h)?'game':h==='moroccan'?'moroccan':h==='about'?'about':(h==='shop'||h==='prints'||P.some(x=>x.id===h))?'shop':'';document.querySelectorAll('.mnav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+g?'page':'false'))}
+function markNav(){const h=location.hash.slice(1),g=['game','play','cards','game-thanks'].includes(h)?'game':h==='moroccan'?'moroccan':h==='about'?'about':(h==='shop'||h==='prints'||P.some(x=>x.id===h))?'shop':'';document.querySelectorAll('.mnav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+g?'page':'false'))}
 addEventListener('hashchange',markNav);markNav();
 addEventListener('resize',()=>{if(location.hash==='#set'){const s=document.getElementById('stage');s&&s.dispatchEvent(new Event('rs'))}});
 updCount();route();
