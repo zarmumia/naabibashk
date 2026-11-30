@@ -435,6 +435,10 @@ function shop(){
     <div class="sec-h" style="display:block;text-align:center"><h2>נעביבשק · המשחק</h2><p>המילים של סבתא, סביב השולחן · מהטלפון או עם קלפים</p></div>
     ${gameCard}
   </section>
+  <section class="wrap sec" id="coloring-sec" style="padding-top:0">
+    <div class="sec-h" style="display:block;text-align:center"><h2>דפי צביעה לחנוכה</h2><p>במתנה · 8 מילים במרוקאית לצבוע עם הילדים</p></div>
+    <div class="grid" style="grid-template-columns:minmax(0,320px);justify-content:center;margin-bottom:56px">${colorCard}</div>
+  </section>
   <div id="prints">
   <section class="wrap sec" id="moroccan" style="padding-top:40px">
     <div class="sec-h"><h2>קולקציה מרוקאית</h2><p>מילים, פיוטים ושירי חינה מהבית המרוקאי</p></div>
@@ -456,7 +460,7 @@ function shop(){
   </section>
   <section class="wrap sec" id="kids" style="padding-top:0">
     <div class="sec-h"><h2>לילדים</h2><p>לחדר ילדים · מתנת לידה · בר מצווה</p></div>
-    <div class="grid">${colorCard}${P.filter(p=>p.s==='kids'&&!SHAB.includes(p.id)).map(card).join('')}</div>
+    <div class="grid">${P.filter(p=>p.s==='kids'&&!SHAB.includes(p.id)).map(card).join('')}</div>
   </section>
   </div>`;
 }
@@ -576,7 +580,7 @@ const COLOR_PDF='naabibashk-coloring-pages.pdf';
 const COLOR_WORDS=[['מְנָארָה','חנוכייה'],['סְפֶנְז','סופגנייה'],['קְנְדִיל','נר, מנורה'],['דַּאוְו','אור'],['בְּרָאד','קומקום תה'],['נַעְנַע','נענע'],['סִינִיָּה','מגש'],["מְהְרָז'",'מכתש ועלי']];
 const colorCard=`
       <a class="item" href="#coloring">
-        <div class="ph"><img loading="lazy" src="img/coloring-1.jpg" alt="דף צביעה: מנארה, חנוכייה"></div>
+        <div class="ph" style="box-shadow:0 0 0 1px rgba(60,45,30,.10),0 10px 22px -6px rgba(60,45,30,.22)"><img loading="lazy" src="img/coloring-1.jpg" alt="דף צביעה: מנארה, חנוכייה"></div>
         <h3>דפי צביעה לחנוכה</h3>
         <div class="sub">8 מילים במרוקאית לצבוע עם הילדים</div>
         <div class="pr"><span>במתנה</span><span class="go">להורדה ←</span></div>
@@ -586,7 +590,7 @@ function coloringView(){
   <section class="wrap pp">
     <div>
       <div class="main"><img src="img/coloring-1.jpg" alt="דף צביעה: מנארה, חנוכייה"></div>
-      <a class="back" href="#kids">חזרה לחנות</a>
+      <a class="back" href="#coloring-sec">חזרה לחנות</a>
     </div>
     <div>
       <div style="display:inline-block;background:#F0893D;color:#0A2A4D;font-weight:800;font-size:clamp(20px,2.6vw,26px);padding:6px 22px;border-radius:999px;margin-bottom:12px">במתנה · מיוחד לחנוכה</div>
@@ -1125,8 +1129,8 @@ function thanks(){
 function route(){
   const h=location.hash.slice(1);
   const p=P.find(x=>x.id===h);
-  if(p)product(p);else if(h==='trip'&&TRIP_ON)tripView();else if(h==='set'&&SET_ON)setView();else if(h==='cart')cartView();else if(h==='about')about();else if(LEGAL[h])legal(h);else if(h==='thanks')thanks();else if(h==='game-thanks')gameThanks();else if(h==='hanukkah')hanukkahView();else if(h==='coloring')coloringView();else if(h==='play')playView();else if(h==='cards')cardsView();else if(h==='game')gameView();else{shop();if(h==='prints'||h==='moroccan'||h==='kids')document.getElementById(h).scrollIntoView()}
-  if(!(h==='prints'||h==='moroccan'||h==='kids'))window.scrollTo(0,0);
+  if(p)product(p);else if(h==='trip'&&TRIP_ON)tripView();else if(h==='set'&&SET_ON)setView();else if(h==='cart')cartView();else if(h==='about')about();else if(LEGAL[h])legal(h);else if(h==='thanks')thanks();else if(h==='game-thanks')gameThanks();else if(h==='hanukkah')hanukkahView();else if(h==='coloring')coloringView();else if(h==='play')playView();else if(h==='cards')cardsView();else if(h==='game')gameView();else{shop();if(h==='prints'||h==='moroccan'||h==='coloring-sec')document.getElementById(h).scrollIntoView()}
+  if(!(h==='prints'||h==='moroccan'||h==='coloring-sec'))window.scrollTo(0,0);
 }
 document.getElementById('cartbtn').onclick=()=>{location.hash='cart'};
 addEventListener('hashchange',route);
