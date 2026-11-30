@@ -653,8 +653,12 @@ function hanukkahView(){
           // הקוד מוצג גם כאן, כי אנשים יוצאים מהדף והמייל יכול ליפול לספאם (פאני, 30/11/2026). השרת הישן לא מחזיר קוד: אז רק ההודעה הקודמת
           m.innerHTML=raw.length===8?`<b style="font-size:20px">זה הקוד שלכם למשחק החנוכה:</b>
             <div dir="ltr" style="margin:12px 0;padding:14px;border:2px dashed #17B0AB;border-radius:12px;background:#E6F2F1;color:#0A2A4D;text-align:center;font-size:38px;font-weight:800;letter-spacing:4px">${code}</div>
-            <a class="cta" href="${GAME_URL}tv?code=${raw}" target="_blank" rel="noopener" style="font-size:19px;font-weight:800;padding:12px 24px">פותחים את המשחק עם הקוד</a>
-            <p style="margin-top:12px">${j.mailed===false?'<b>המייל לא נשלח הפעם</b>, אז כדאי לצלם את המסך או לרשום את הקוד.':`שלחנו את הקוד גם אל <bdi>${safe}</bdi>. לא הגיע? בדקו בספאם וסמנו "לא ספאם".`}</p>
+            <div class="row" style="gap:10px;flex-wrap:wrap">
+              <a class="cta" href="${GAME_URL}tv?code=${raw}" target="_blank" rel="noopener" style="font-size:19px;font-weight:800;padding:12px 24px">פותחים את המשחק עם הקוד</a>
+              <a class="cta ghost" href="https://wa.me/?text=${encodeURIComponent('הקוד שלי למשחק החנוכה של נעביבשק: '+raw+'\n\nפותחים את המשחק:\n'+GAME_URL+'tv?code='+raw)}" target="_blank" rel="noopener" style="font-size:19px;font-weight:800;padding:12px 24px">לשמור את הקוד בוואטסאפ</a>
+            </div>
+            ${j.mailed===false?'<p style="margin-top:12px"><b>המייל לא נשלח הפעם</b>, אז כדאי לשמור את הקוד בוואטסאפ או לצלם את המסך.</p>':`<div style="margin-top:14px;padding:12px 14px;border:2px solid #F0893D;border-radius:10px;background:#FFF4EA;color:#0A2A4D;font-size:17px;line-height:1.5"><b>שלחנו את הקוד גם למייל <bdi>${safe}</bdi>.</b><br>לא רואים אותו בתיבה? <b>חפשו בתיקיית הספאם</b> (ובג'ימייל גם ב"קידומי מכירות"). מצאתם? לחצו "לא ספאם", כדי שגם המיילים הבאים מאיתנו יגיעו.</div>`}
+            <p>איבדתם את הקוד? נרשמים שוב עם אותו מייל, והוא יופיע כאן.</p>
             <p>המשחק נפתח במוצאי שבת 5/12. משחקים מול טלוויזיה או מחשב, וכל אחד עונה מהטלפון.</p>`
           :`<b>הקוד נשלח אל <bdi>${safe}</bdi>.</b> לא מוצאים אותו? כדאי לחפש בכל התיקיות במייל: קידומי מכירות, עדכונים וספאם. אם עדיין אין, כתבו לנו ב<a href="https://wa.me/${BIZ.wa}">וואטסאפ</a>.`;
           return;
