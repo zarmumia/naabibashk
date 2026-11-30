@@ -382,8 +382,9 @@ function totals(){
   const nP=cart.filter(x=>x.kind==='poster').reduce((a,b)=>a+b.q,0);
   const sets=cart.filter(x=>x.kind==='set'||x.kind==='trip'), setSum=sets.reduce((a,b)=>a+(b.kind==='trip'?TRIPLE:SET_PRICE[b.size])*b.q,0);
   const nX=cart.filter(x=>x.kind==='test').reduce((a,b)=>a+b.q,0)*5; // מוצר בדיקה נסתר, #test
-  const full=nF*PRICE_FRAMED+nP*POSTER+setSum+nX, fr=framedTotal(nF);
-  const phys=nF>0||sets.length>0, ship=(phys&&!pickup)?SHIP:0, sub=fr+nP*POSTER+setSum+nX; // משלוח אחד להזמנה, תמיד על הלקוח
+  const nB=cart.filter(x=>x.kind==='box').reduce((a,b)=>a+b.q,0)*BOX_PRICE; // קופסת הקלפים
+  const full=nF*PRICE_FRAMED+nP*POSTER+setSum+nX+nB, fr=framedTotal(nF);
+  const phys=nF>0||sets.length>0||nB>0, ship=(phys&&!pickup)?SHIP:0, sub=fr+nP*POSTER+setSum+nX+nB; // משלוח אחד להזמנה, תמיד על הלקוח
   const save=nF*PRICE_FRAMED-fr, saved=save;
   return {nF,nP,full,save,saved,sub,ship,phys,total:sub+ship};
 }
@@ -668,16 +669,18 @@ function cardsView(){
       </ul>
       <p>⭐ נתקעתם? אומרים "סבתא תגידי" ומבקשים עזרה ממי שמכיר.</p>
       <div class="row" style="gap:12px;flex-wrap:wrap">
-        <a class="cta" href="${WA_GAME('שלום, אני רוצה להזמין את קופסת הקלפים של נעביבשק')}" target="_blank" rel="noopener">להזמנה בוואטסאפ</a>
+        <button class="cta" type="button" id="addbox">הוספה לעגלה</button>
       </div>
       <dl class="spec">
         <div><dt>מחיר</dt><dd>${nis(BOX_PRICE)}</dd></div>
+        <div><dt>זמן אספקה</dt><dd>עד 8 ימי עסקים. הקופסה מודפסת במיוחד אחרי ההזמנה</dd></div>
         <div><dt>בקופסה</dt><dd>120 קלפים בגודל קלף משחק (6.3×8.8 ס״מ) ודף חוקים</dd></div>
         <div><dt>משתתפים</dt><dd>3 ומעלה, כל אחד לעצמו או זוג נגד זוג</dd></div>
         <div><dt>משלוח</dt><dd>שליח עד הבית, ${nis(SHIP)} להזמנה</dd></div>
       </dl>
     </div>
   </section>`;
+  document.getElementById('addbox').onclick=()=>{const ex=cart.find(x=>x.key==='box');if(ex)ex.q+=1;else cart.push({key:'box',kind:'box',q:1});save();toast('נוסף לעגלה',true)};
 }
 const card=p=>`
       <a class="item" href="#${p.id}">
@@ -753,7 +756,8 @@ function cartView(){
   <section class="wrap cart">
     <div>
       <h1>העגלה</h1>
-      ${cart.length?cart.map((x,i)=>{if(x.kind==='test')return`<div class="line"><img src="img/p8-natural.jpg" alt=""><div><div class="n">מוצר בדיקה</div><div class="m">לבדיקת תשלום בלבד</div></div><div class="r"><span>${nis(5)}</span><button class="rm" type="button" data-i="${i}">הסרה</button></div></div>`;if(x.kind==='trip')return`
+      ${cart.length?cart.map((x,i)=>{if(x.kind==='box')return`
+        <div class="line"><img src="img/game-box.jpg" alt=""><div><div class="n">קופסת הקלפים · נעביבשק המשחק</div><div class="m">120 קלפים · עד 8 ימי עסקים</div></div><div class="r"><span>${nis(BOX_PRICE*x.q)}</span><span class="qs"><button type="button" class="qd" data-i="${i}" data-d="-1" aria-label="פחות">−</button><b>${x.q}</b><button type="button" class="qd" data-i="${i}" data-d="1" aria-label="עוד">+</button></span><button class="rm" type="button" data-i="${i}">הסרה</button></div></div>`;if(x.kind==='test')return`<div class="line"><img src="img/p8-natural.jpg" alt=""><div><div class="n">מוצר בדיקה</div><div class="m">לבדיקת תשלום בלבד</div></div><div class="r"><span>${nis(5)}</span><button class="rm" type="button" data-i="${i}">הסרה</button></div></div>`;if(x.kind==='trip')return`
         <div class="line"><img src="img/trip.webp" alt=""><div><div class="n">טריפטיך אעופה אשכונה · הילד · שמח בני</div><div class="m">שלוש מסגרות עץ טבעי עם פספרטו</div></div><div class="r"><span>${nis(TRIPLE*x.q)}</span><span class="qs"><button type="button" class="qd" data-i="${i}" data-d="-1" aria-label="פחות">−</button><b>${x.q}</b><button type="button" class="qd" data-i="${i}" data-d="1" aria-label="עוד">+</button></span><button class="rm" type="button" data-i="${i}">הסרה</button></div></div>`;if(x.kind==='set'){const m=mixOf(x.c1,x.c2);return`
         <div class="line">
           <img src="img/set.jpg" alt="">
@@ -945,7 +949,9 @@ const LEGAL={
 shipping:{t:'משלוחים ושירות',b:`
 <h3>זמני אספקה</h3>
 <p>כל הדפס מודפס וממוסגר במיוחד אחרי ההזמנה, בבית דפוס בישראל. ההזמנה מגיעה עד 5 ימי עסקים מיום התשלום, בשליח עד הבית. ימי שישי, שבתות וחגים אינם נספרים כימי עסקים.</p>
+<p>קופסת הקלפים של המשחק מודפסת במיוחד אחרי ההזמנה, ומגיעה עד 8 ימי עסקים מיום התשלום. בהזמנה של קופסה יחד עם הדפסים, הכול נשלח יחד, עד 8 ימי עסקים.</p>
 <p>קובץ דיגיטלי (פוסטר להדפסה) נשלח למייל תוך יום עסקים אחד מהתשלום.</p>
+<p>החנות חדשה ונמצאת בתקופת הרצה, ולכן ייתכנו עיכובים במשלוח. אם יהיה עיכוב, נעדכן אתכם.</p>
 <h3>דמי משלוח</h3>
 <p>משלוח עד הבית: ${nis(SHIP)} להזמנה, בלי קשר למספר ההדפסים. קובץ דיגיטלי נשלח במייל, בלי דמי משלוח.</p>
 <h3>איסוף עצמי</h3>
@@ -983,6 +989,9 @@ terms:{t:'תקנון וביטול עסקה',b:`
 <p><b>שבת וחג:</b> המשחק לא פעיל בשבת ובחג. כרטיס שנפתח ביום שישי נגמר לפני כניסת השבת.</p>
 <p><b>משחק החנוכה:</b> קוד חינם, אחד לכל כתובת מייל, עד 10 משתתפים. 3 שעות רצופות מהפעם הראשונה שלוחצים "מתחילים" (מינימום 2 משתתפים), באחד הימים שבין מוצאי שבת 5/12 ליום שישי 11/12 לפני כניסת השבת. אחרי זה הקוד לא עובד.</p>
 <p><b>משחק ניסיון:</b> בחינם, 5 מילים, עד 10 משתתפים.</p>
+<p><b>קופסת הקלפים:</b> 120 קלפים ודף חוקים, מודפסת במיוחד אחרי ההזמנה. זמן האספקה עד 8 ימי עסקים מיום התשלום.</p>
+<h3>זמני אספקה</h3>
+<p>החנות חדשה ונמצאת בתקופת הרצה, ולכן ייתכנו עיכובים במשלוח מעבר לזמני האספקה שבאתר. אם יהיה עיכוב, נעדכן את הלקוחה. פירוט בעמוד <a href="#shipping">משלוחים ושירות</a>.</p>
 <h3>מוצר פגום</h3>
 <p>מוצר שהגיע פגום יוחלף ללא עלות, לפי המפורט בעמוד <a href="#shipping">משלוחים ושירות</a>.</p>
 <h3>שימוש בקבצים דיגיטליים</h3>
@@ -1025,6 +1034,7 @@ const PAYLINKS={189:PB+'RWRxP7Vjt7RnkPKu5L0cISoEtLkn2DkvA',289:PB+'TCfD9kwUJMnMv
   39:PB+'Yf8Za3RxxsZDALDmg3v94Y8Yc-GyLR5Cw',449:PB+'bA-4DPV9gVv5TVZCEcyffTIzpwcWdCSgQ',549:PB+'QJqP57OolLMn7yZHHJpm5mCRwB_kI_DfQ'}; // עמודי מכירה בפייפרלס לפי סכום
 function itemLine(x){
   if(x.kind==='test')return 'מוצר בדיקה ₪5';
+  if(x.kind==='box')return `קופסת הקלפים · כמות ${x.q}`;
   if(x.kind==='trip')return `טריפטיך אעופה · הילד · שמח בני · כמות ${x.q}`;
   if(x.kind==='set')return `צבע + צבע: ${WORDS[x.w1].w} (${PRIM[x.c1].n}) · קיבוץ גלויות · ${WORDS[x.w2].w} (${PRIM[x.c2].n}) · ${SIZES[x.size].n} · כמות ${x.q}`;
   const p=P.find(y=>y.id===x.id);
@@ -1054,12 +1064,12 @@ function sendOrder(f,m){
     'מספר הזמנה':no,'שם':v('fn'),'טלפון':v('ph'),'מייל':v('em'),'כתובת':addr||'—',
     'מתנה':isGift?`כן · למקבל/ת: ${v('gn')} · ${v('gp')}`:'לא','ברכה לכרטיס':isGift?(v('gb')||'—'):'—',
     'הערות':v('nt')||'—','פריטים':cart.map(itemLine).join(' | '),'משלוח':t.ship?nis(t.ship):(t.phys&&pickup?'איסוף עצמי בכפר סבא':'—'),'לתשלום':nis(t.total)};
-  try{localStorage.setItem('mm-last',no)}catch(e){}
+  try{localStorage.setItem('mm-last',no);localStorage.setItem('mm-last-kinds',[...new Set(cart.map(x=>x.kind))].join(','))}catch(e){}
   const tfetch=(u,o,ms)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,Object.assign({signal:c.signal},o)).finally(()=>clearTimeout(t))};
   const mail=tfetch(ORDER_TO,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},9000).then(r=>r.ok?r.json():{}).then(j=>!!j.ok).catch(()=>false);
   // 1) תשלום לסכום המדויק דרך ה-Worker (פייפרלס API)
   const viaWorker=!WORKER?Promise.resolve(null):tfetch(WORKER+'/checkout',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({no,cart:cart.map(x=>({kind:x.kind,q:x.q,size:x.size||null})),buyer:{name:v('fn'),email:v('em'),phone:v('ph'),address:addr},gift:isGift?{name:v('gn'),phone:v('gp'),blessing:v('gb')}:null,
+      body:JSON.stringify({no,pickup:!!(t.phys&&pickup),cart:cart.map(x=>({kind:x.kind,q:x.q,size:x.size||null})),buyer:{name:v('fn'),email:v('em'),phone:v('ph'),address:addr},gift:isGift?{name:v('gn'),phone:v('gp'),blessing:v('gb')}:null,
         remark:`הזמנה ${no}: ${cart.map(itemLine).join(' | ')}${isGift?' | מתנה ל'+v('gn'):''}${v('nt')?' | הערות: '+v('nt'):''}`.slice(0,480),total:t.total})},12000)
     .then(r=>r.ok?r.json():null).then(j=>{if(!(j&&j.url&&j.amount===t.total))return null;const u=new URL(j.url);if(v('ph'))u.searchParams.set('phone',v('ph').replace(/[^\d+]/g,''));return u.toString()}).catch(()=>null);
   // התשלום לא מחכה למייל: אם יש קישור, פותחים מיד
@@ -1080,8 +1090,9 @@ function sendOrder(f,m){
 function thanks(){
   if(window.top!==window){try{window.top.location.hash='thanks';return}catch(e){}}
   cart.length=0;save();document.querySelectorAll('.paymodal').forEach(d=>d.remove());
-  let no='';try{no=localStorage.getItem('mm-last')||''}catch(e){}
-  V.innerHTML=`<section class="wrap sec legal"><h2>תודה!</h2><p>התשלום התקבל${no?` עבור הזמנה ${no}`:''}. קבלה נשלחה אלייך למייל.</p><p>ההדפסים מודפסים וממוסגרים במיוחד בשבילך, ויגיעו עד 5 ימי עסקים.</p><p><a href="#shop">חזרה לחנות</a></p></section>`;
+  let no='',kinds='';try{no=localStorage.getItem('mm-last')||'';kinds=localStorage.getItem('mm-last-kinds')||''}catch(e){}
+  const hasBox=kinds.split(',').includes('box'), onlyBox=kinds==='box';
+  V.innerHTML=`<section class="wrap sec legal"><h2>תודה!</h2><p>התשלום התקבל${no?` עבור הזמנה ${no}`:''}. קבלה נשלחה אלייך למייל.</p><p>${onlyBox?'קופסת הקלפים מודפסת במיוחד בשבילך, ותגיע עד 8 ימי עסקים.':hasBox?'ההדפסים וקופסת הקלפים מודפסים במיוחד בשבילך. ההזמנה תגיע עד 8 ימי עסקים.':'ההדפסים מודפסים וממוסגרים במיוחד בשבילך, ויגיעו עד 5 ימי עסקים.'}</p><p><a href="#shop">חזרה לחנות</a></p></section>`;
 }
 function route(){
   const h=location.hash.slice(1);
