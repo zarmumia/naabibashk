@@ -456,7 +456,7 @@ function shop(){
   </section>
   <section class="wrap sec" id="kids" style="padding-top:0">
     <div class="sec-h"><h2>לילדים</h2><p>לחדר ילדים · מתנת לידה · בר מצווה</p></div>
-    <div class="grid">${P.filter(p=>p.s==='kids'&&!SHAB.includes(p.id)).map(card).join('')}</div>
+    <div class="grid">${colorCard}${P.filter(p=>p.s==='kids'&&!SHAB.includes(p.id)).map(card).join('')}</div>
   </section>
   </div>`;
 }
@@ -570,6 +570,34 @@ function buyTicket(f,m){
       m.innerHTML=`<b>${G_TIERS[gTier].t} · ${G_TIERS[gTier].d} · ${nis(j.amount)}.</b> נשאר רק לשלם, כאן למטה.<iframe class="payframe" src="${j.url}" title="תשלום מאובטח" allow="payment" style="width:100%;margin:14px 0 0"></iframe>`;
       m.scrollIntoView({behavior:'smooth',block:'start'});
     });
+}
+// דפי צביעה לחנוכה: מתנה, הורדה חופשית בלי הרשמה (8 דפים, PDF בגודל A4). נוסח אושר על ידי פאני 30/11/2026
+const COLOR_PDF='naabibashk-coloring-pages.pdf';
+const COLOR_WORDS=[['מְנָארָה','חנוכייה'],['סְפֶנְז','סופגנייה'],['קְנְדִיל','נר, מנורה'],['דַּאוְו','אור'],['בְּרָאד','קומקום תה'],['נַעְנַע','נענע'],['סִינִיָּה','מגש'],["מְהְרָז'",'מכתש ועלי']];
+const colorCard=`
+      <a class="item" href="#coloring">
+        <div class="ph"><img loading="lazy" src="img/coloring-1.jpg" alt="דף צביעה: מנארה, חנוכייה"></div>
+        <h3>דפי צביעה לחנוכה</h3>
+        <div class="sub">8 מילים במרוקאית לצבוע עם הילדים</div>
+        <div class="pr"><span>במתנה</span><span class="go">להורדה ←</span></div>
+      </a>`;
+function coloringView(){
+  V.innerHTML=`
+  <section class="wrap pp">
+    <div>
+      <div class="main"><img src="img/coloring-1.jpg" alt="דף צביעה: מנארה, חנוכייה"></div>
+      <a class="back" href="#kids">חזרה לחנות</a>
+    </div>
+    <div>
+      <div style="display:inline-block;background:#F0893D;color:#0A2A4D;font-weight:800;font-size:clamp(20px,2.6vw,26px);padding:6px 22px;border-radius:999px;margin-bottom:12px">במתנה · מיוחד לחנוכה</div>
+      <h1>דפי צביעה לחנוכה</h1>
+      <p style="font-size:20px">8 מילים במרוקאית לצבוע עם הילדים. על כל דף מילה עם ניקוד, הפירוש בעברית, וציור גדול לצביעה.</p>
+      <ul style="columns:2;padding-inline-start:20px;line-height:1.9;font-size:18px">${COLOR_WORDS.map(([w,m])=>`<li><b>${w}</b> · ${m}</li>`).join('')}</ul>
+      <p>מדפיסים בבית, על דף A4 רגיל. בחינם, בלי הרשמה.</p>
+      <div class="row"><a class="cta" href="${COLOR_PDF}" download style="font-size:20px;font-weight:800;padding:14px 26px">להורדת הדפים (PDF)</a></div>
+      <div class="main" style="margin-top:28px;max-width:280px"><img src="img/coloring-2.jpg" alt="דף צביעה: ספנג', סופגנייה"></div>
+    </div>
+  </section>`;
 }
 // משחק החנוכה: הרשמה לקוד חינם (השרת: /hanukkah-signup ב־worker/game.js). נוסח ממתין לאישור של פאני
 const H_END=Date.parse('2026-12-11T15:45:00+02:00'); // כמו HANUKKAH.closes בשרת
@@ -1097,8 +1125,8 @@ function thanks(){
 function route(){
   const h=location.hash.slice(1);
   const p=P.find(x=>x.id===h);
-  if(p)product(p);else if(h==='trip'&&TRIP_ON)tripView();else if(h==='set'&&SET_ON)setView();else if(h==='cart')cartView();else if(h==='about')about();else if(LEGAL[h])legal(h);else if(h==='thanks')thanks();else if(h==='game-thanks')gameThanks();else if(h==='hanukkah')hanukkahView();else if(h==='play')playView();else if(h==='cards')cardsView();else if(h==='game')gameView();else{shop();if(h==='prints'||h==='moroccan')document.getElementById(h).scrollIntoView()}
-  if(!(h==='prints'||h==='moroccan'))window.scrollTo(0,0);
+  if(p)product(p);else if(h==='trip'&&TRIP_ON)tripView();else if(h==='set'&&SET_ON)setView();else if(h==='cart')cartView();else if(h==='about')about();else if(LEGAL[h])legal(h);else if(h==='thanks')thanks();else if(h==='game-thanks')gameThanks();else if(h==='hanukkah')hanukkahView();else if(h==='coloring')coloringView();else if(h==='play')playView();else if(h==='cards')cardsView();else if(h==='game')gameView();else{shop();if(h==='prints'||h==='moroccan'||h==='kids')document.getElementById(h).scrollIntoView()}
+  if(!(h==='prints'||h==='moroccan'||h==='kids'))window.scrollTo(0,0);
 }
 document.getElementById('cartbtn').onclick=()=>{location.hash='cart'};
 addEventListener('hashchange',route);
