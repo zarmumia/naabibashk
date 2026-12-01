@@ -244,6 +244,7 @@ footer .fcontact a{color:inherit}
 @media (max-width:860px){
   .feature{grid-template-columns:1fr;gap:20px}
   .hero,.pp,.cart,.about{grid-template-columns:1fr;gap:28px}
+  .pp.hk>div:first-child{order:2} .pp.hk{padding-top:16px} /* חנוכה בטלפון: ההצעה והטופס לפני התמונה (פאני, 1/12/2026) */
   .hero{padding-block:28px 40px}
   .hero img,.hero .tripcol{order:-1}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
@@ -635,7 +636,7 @@ const H_END=Date.parse('2026-12-11T15:45:00+02:00'); // כמו HANUKKAH.closes �
 function hanukkahView(){
   const over=Date.now()>=H_END;
   V.innerHTML=`
-  <section class="wrap pp">
+  <section class="wrap pp hk">
     <div>
       <div class="main"><img src="img/game-online.jpg?v=11" alt="המשחק על מסך הטלוויזיה ובטלפונים"></div>
       <a class="back" href="#play">על המשחק</a>
