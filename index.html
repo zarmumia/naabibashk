@@ -1188,6 +1188,16 @@ function route(){
   const p=P.find(x=>x.id===h);
   if(p)product(p);else if(h==='trip'&&TRIP_ON)tripView();else if(h==='set'&&SET_ON)setView();else if(h==='cart')cartView();else if(h==='about')about();else if(LEGAL[h])legal(h);else if(h==='thanks')thanks();else if(h==='game-thanks')gameThanks();else if(h==='hanukkah')hanukkahView();else if(h==='coloring')coloringView();else if(h==='play')playView();else if(h==='cards')cardsView();else if(h==='game')gameView();else{shop();if(h==='prints'||h==='moroccan'||h==='coloring-sec')document.getElementById(h).scrollIntoView()}
   if(!(h==='prints'||h==='moroccan'||h==='coloring-sec'))window.scrollTo(0,0);
+  pageHit(h);
+}
+// ספירת כניסות לפי דף ומקור (פאני, 1/12/2026). בלי עוגיות ובלי פרטים אישיים. המכשירים של פאני לא נספרים:
+// פותחים פעם אחת https://naabibashk.co.il/?me=1 בכל מכשיר (ו־?me=0 מבטל)
+let ME=false;try{const q=new URLSearchParams(location.search).get('me');if(q==='1')localStorage.setItem('mm-me','1');if(q==='0')localStorage.removeItem('mm-me');ME=localStorage.getItem('mm-me')==='1';if(q==='1'||q==='0')alert(ME?'המכשיר הזה לא ייספר בסטטיסטיקה':'המכשיר הזה ייספר שוב בסטטיסטיקה')}catch(e){}
+function pageHit(h){
+  if(ME)return;
+  let s='inside';
+  try{if(!sessionStorage.getItem('mm-s')){const r=document.referrer,q=location.search;s=/fbclid/.test(q)||/facebook|fb\.com|messenger/.test(r)?'fb':/instagram/.test(r)?'ig':/whatsapp|wa\.me/.test(r)?'wa':/google\./.test(r)?'google':!r?'direct':/naabibashk/.test(r)?'inside':'other';sessionStorage.setItem('mm-s',s)}}catch(e){}
+  try{navigator.sendBeacon(WORKER+'/hit',new Blob([JSON.stringify({p:h||'home',s})],{type:'text/plain'}))}catch(e){}
 }
 document.getElementById('cartbtn').onclick=()=>{location.hash='cart'};
 addEventListener('hashchange',route);
@@ -1199,6 +1209,6 @@ updCount();route();
 if(isShabbat()){const d=document.createElement('div');d.className='demo';d.textContent='שבת שלום וחג שמח · החנות סגורה להזמנות עד מוצאי שבת והחג';document.body.prepend(d)}
 </script>
 
-<!-- Cloudflare Web Analytics: ספירת כניסות, בלי עוגיות (פאני, 30/11/2026) --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3c0823cf09f841aaa2052149bce4ec4c"}'></script>
+<!-- Cloudflare Web Analytics: ספירת כניסות, בלי עוגיות (פאני, 30/11/2026). לא נטען במכשירים של פאני (?me=1) --><script>if(!ME){const b=document.createElement('script');b.defer=true;b.src='https://static.cloudflareinsights.com/beacon.min.js';b.setAttribute('data-cf-beacon','{"token": "3c0823cf09f841aaa2052149bce4ec4c"}');document.body.appendChild(b)}</script>
 </body>
 </html>
